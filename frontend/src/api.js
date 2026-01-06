@@ -27,3 +27,8 @@ export const getLogs = async (sessionId) => {
     const response = await axios.get(`${API_Base}/logs/${sessionId}`);
     return response.data;
 };
+
+export const downloadReport = async (sessionId) => {
+    const response = await axios.get(`${API_Base}/report/${sessionId}`, { responseType: 'blob' });
+    return response.data;
+};

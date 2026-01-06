@@ -34,6 +34,12 @@ class APIRunner:
     def get_logs(self):
         return self.logs
 
+    def get_results_df(self):
+        """Convert results list to a DataFrame."""
+        if not self.results:
+            return pd.DataFrame()
+        return pd.DataFrame(self.results)
+
     def substitute_template(self, template: Any, row: pd.Series) -> Any:
         """Recursively substitute {{placeholder}} in the template with values from the row."""
         if isinstance(template, str):

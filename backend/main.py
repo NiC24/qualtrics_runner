@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks
+from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Dict, Any, List, Optional
@@ -73,3 +73,17 @@ async def get_logs(session_id: str):
         raise HTTPException(status_code=404, detail="Session not found")
     runner = runners[session_id]
     return runner.get_logs()
+
+@app.get("/report/{session_id}")
+async def get_report(session_id: str):
+    if session_id not in runners:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    runner = runners[session_id]
+    df = runner.get_results_df()
+    
+    stream = io.StringIO()
+    df.to_csv(stream, index=False)
+    response = Response(content=stream.getvalue(), media_type="text/csv")
+    response.headers["Content-Disposition"] = f"attachment; filename=run_report_{session_id}.csv"
+    return response

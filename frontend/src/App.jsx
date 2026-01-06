@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { uploadCSV, startRun, getStatus, getLogs } from './api';
+import { uploadCSV, startRun, getStatus, getLogs, downloadReport } from './api';
 import './index.css';
 
 function App() {
@@ -138,7 +138,29 @@ function App() {
         </section>
 
         <section className="card results-section">
-          <h2>3. Execution Status</h2>
+          <div className="section-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h2>3. Execution Status</h2>
+            <button
+              className="btn secondary"
+              onClick={async () => {
+                try {
+                  const blob = await downloadReport(sessionId);
+                  const url = window.URL.createObjectURL(blob);
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.setAttribute('download', `run_report_${sessionId}.csv`);
+                  document.body.appendChild(link);
+                  link.click();
+                  link.remove();
+                } catch (err) {
+                  alert("Failed to download report");
+                }
+              }}
+              disabled={!sessionId || status.processed === 0}
+            >
+              Download Report
+            </button>
+          </div>
           <div className="stats-grid">
             <div className="stat-box">
               <span className="label">Total</span>
